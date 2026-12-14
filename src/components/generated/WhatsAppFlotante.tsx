@@ -1,0 +1,8 @@
+// Generado a partir de la web publicada (tools/html2jsx.py).
+export function WhatsAppFlotante() {
+  return (
+    <>
+<a href="https://wa.me/56962634806?text=Hola%2C%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20y%20cotizar%20productos%20de%20Prisma%20360" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp (se abre en una pestaña nueva)" className="group fixed bottom-[72px] right-4 z-40 grid place-items-center rounded-full bg-grafito text-white shadow-elevada ring-2 ring-naranja transition hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-naranja sm:right-6 h-[52px] w-[52px]" style={{marginBottom: "env(safe-area-inset-bottom)"}}><svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 15l-.3-.2-3 .9.9-2.9-.2-.3A8.1 8.1 0 0 1 12.04 3.8zM8.7 7.6c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.6-.8c-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-.3-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.4.2-.4c.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5z"></path></svg><span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-md bg-grafito px-3 py-1.5 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 sm:block">Escríbenos por WhatsApp</span></a>
+    </>
+  );
+}

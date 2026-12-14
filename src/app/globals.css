@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --p360-naranjo: #ff7a00;
+  --p360-carbon: #0d0d0d;
+  --p360-blanco: #fff;
+  --p360-turquesa: #00b3b8;
+  --p360-violeta: #7a3fff;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-grafito font-medium antialiased; }
+  h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+  h1, h2, h3, h4 { font-family: var(--font-montserrat), sans-serif; letter-spacing: -0.025em; }
+  :focus-visible { outline: 2px solid; outline-offset: 2px; }
+  .oscuro :focus-visible, footer :focus-visible { outline-color: var(--p360-naranjo); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@layer components {
+  .container-p { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .section { @apply py-16 sm:py-24; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2; }
+  .btn-primary { @apply btn bg-naranja text-grafito hover:-translate-y-px hover:bg-naranja-600; }
+  .btn-ghost { @apply btn border border-grafito/25 bg-white text-grafito hover:border-grafito hover:bg-grafito hover:text-white; }
+  .btn-ghost-claro { @apply btn border border-white/35 text-white hover:border-white hover:bg-white hover:text-grafito; }
+  .eyebrow { font-family: var(--font-montserrat), sans-serif; @apply text-[11px] font-bold uppercase tracking-[0.2em] text-naranja-700; }
+  .oscuro .eyebrow { @apply text-naranja; }
+  .card { @apply rounded-xl bg-white ring-1 ring-grafito/10; }
+  .input { @apply min-h-[44px] w-full rounded-lg border border-grafito/25 bg-white px-4 py-3 text-sm outline-none transition focus:border-grafito focus:ring-2 focus:ring-naranja/40; }
+  .label { @apply mb-1 block text-sm font-semibold; }
+  .faceta { height: 4px; background: linear-gradient(90deg, var(--p360-turquesa) 0 34%, var(--p360-violeta) 34% 67%, var(--p360-naranjo) 67% 100%); }
+  .rise { animation: rise 0.55s ease both; }
+  .rise-2 { animation: rise 0.55s ease 0.1s both; }
+  @media (prefers-reduced-motion: reduce) { .rise, .rise-2 { animation: none; } }
+}
+
+@keyframes rise { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: none; } }

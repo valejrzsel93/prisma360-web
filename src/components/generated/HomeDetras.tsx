@@ -1,0 +1,8 @@
+// Generado a partir de la web publicada (tools/html2jsx.py).
+export function HomeDetras() {
+  return (
+    <>
+<section className="container-p section" aria-labelledby="detras-h"><div className="grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr]"><div className="rounded-xl bg-grafito p-10 text-white sm:p-12"><p className="eyebrow-claro eyebrow">Desde</p><p className="font-display text-7xl font-extrabold leading-none text-white sm:text-8xl">2018</p><p className="mt-6 text-lg font-semibold">Seguridad, calidad, confianza y compromiso.</p><p className="mt-2 text-sm text-white/70">Los principios con los que nació Prisma 360 Soluciones.</p></div><div><p className="eyebrow">Nuestra historia</p><h2 id="detras-h" className="mt-2 text-3xl font-extrabold sm:text-4xl">Detrás de Prisma 360</h2><div className="mt-6 space-y-4 leading-relaxed text-grafito/80"><p>Prisma 360 Soluciones nació en 2018, impulsada por la visión emprendedora de Ronnie Jerez y la convicción de que la seguridad de los trabajadores debe ser siempre una prioridad.</p><p>En un contexto marcado por desafíos e incertidumbre, especialmente durante la pandemia, su fundador decidió dar un paso adelante, fortalecer su proyecto y responder a las necesidades de protección de empresas y trabajadores.</p><p>Hoy, Prisma 360 continúa desarrollándose bajo los principios que dieron origen a la empresa: seguridad, calidad, confianza y compromiso.</p></div><p className="mt-6 border-l-4 border-naranja pl-4 font-semibold">Ronnie Jerez <span className="block text-sm font-normal text-grafito/60">Fundador de Prisma 360 Soluciones</span></p></div></div></section>
+    </>
+  );
+}

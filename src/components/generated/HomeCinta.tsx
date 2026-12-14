@@ -1,0 +1,8 @@
+// Generado a partir de la web publicada (tools/html2jsx.py).
+export function HomeCinta() {
+  return (
+    <>
+<section aria-label="Cómo trabajamos" className="border-b border-grafito/10"><ul className="container-p grid gap-4 py-6 sm:grid-cols-3"><li className="flex items-center gap-3 text-sm font-semibold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-grafito text-naranja"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"></path></svg></span>Cotiza varios productos en una sola solicitud</li><li className="flex items-center gap-3 text-sm font-semibold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-grafito text-naranja"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg></span>Catálogo ordenado por marca, línea y categoría</li><li className="flex items-center gap-3 text-sm font-semibold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-grafito text-naranja"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm10 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 2.5-5 5-5s5 2 5 5m0 0c0-3 2.5-5 5-5s5 2 5 5"></path></svg></span>Atención directa de nuestro equipo comercial</li></ul></section>
+    </>
+  );
+}
