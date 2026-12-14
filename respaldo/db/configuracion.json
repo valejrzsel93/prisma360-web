@@ -1,0 +1,42 @@
+[
+ {
+  "clave": "public.contadores",
+  "valor": {
+   "mostrar": false,
+   "clientes_confirmados": null
+  },
+  "updated_at": "2026-11-23T14:53:59.786305+00:00",
+  "descripcion": "Clientes con compras confirmadas. Oculto hasta validar cifra real"
+ },
+ {
+  "clave": "public.fundador",
+  "valor": {
+   "foto_url": "",
+   "declaracion": ""
+  },
+  "updated_at": "2026-11-23T14:53:59.786305+00:00",
+  "descripcion": "Foto y declaración del fundador"
+ },
+ {
+  "clave": "public.contacto",
+  "valor": {
+   "email": "prisma360spa@gmail.com",
+   "horarios": "",
+   "telefono": "",
+   "whatsapp": "+56 9 6263 4806",
+   "direccion": ""
+  },
+  "updated_at": "2026-11-23T14:53:59.786305+00:00",
+  "descripcion": "Datos de contacto (pendiente de completar)"
+ },
+ {
+  "clave": "public.redes",
+  "valor": {
+   "facebook": "",
+   "linkedin": "",
+   "instagram": ""
+  },
+  "updated_at": "2026-12-02T00:16:43.976011+00:00",
+  "descripcion": null
+ }
+]

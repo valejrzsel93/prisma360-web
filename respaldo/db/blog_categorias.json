@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ba9017c9-2b03-4bb2-a5ac-514d4f1f7fd2",
+  "slug": "seguridad-y-proteccion",
+  "nombre": "Seguridad y protección"
+ },
+ {
+  "id": "fb737241-902a-487b-8d0f-09d105cbd2b7",
+  "slug": "guias-de-compra",
+  "nombre": "Guías de compra"
+ },
+ {
+  "id": "b718058b-3225-47d8-96f4-862897362086",
+  "slug": "abastecimiento-empresarial",
+  "nombre": "Abastecimiento empresarial"
+ },
+ {
+  "id": "4f82528b-8d9a-4527-a987-5a40ceecb754",
+  "slug": "consejos-practicos",
+  "nombre": "Consejos prácticos"
+ },
+ {
+  "id": "7c3af32f-d5c2-4bd0-8898-74186e80585a",
+  "slug": "nuestra-historia",
+  "nombre": "Nuestra historia"
+ },
+ {
+  "id": "62a9da75-43d8-4cee-9b6d-5931c966851d",
+  "slug": "novedades-de-prisma",
+  "nombre": "Novedades de Prisma"
+ }
+]
