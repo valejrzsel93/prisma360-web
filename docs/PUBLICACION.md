@@ -2,15 +2,21 @@
 
 > No reemplaces la web actualmente publicada hasta aprobar la versión de prueba.
 
-## A. Sitio de prueba (recomendado primero)
-1. Crea/entra a tu cuenta en https://app.netlify.com (si ves la pantalla de registro, usa **Sign up with GitHub**).
-2. **Add new site → Import an existing project → GitHub → `prisma360-web`**. Netlify detecta Next.js y usa `netlify.toml`.
-3. En **Site configuration → Environment variables** agrega:
-   - `NEXT_PUBLIC_SUPABASE_URL` = `https://fvhxeatxfdkqszzapypx.supabase.co`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = clave *publishable* (Supabase → Project Settings → API Keys)
-   - `NEXT_PUBLIC_SITE_URL` = la URL del sitio de prueba
-   - `SUPABASE_SERVICE_ROLE_KEY` = clave *service_role* (Supabase → Project Settings → API Keys). **Secreta.**
-4. Deploy. Revisa la checklist de `docs/RECUPERACION.md`.
+## A. Sitio de prueba
+1. Entra a https://app.netlify.com e inicia sesión con **GitHub** (así queda ligado a tu cuenta de GitHub).
+2. **Add new site → Import an existing project → GitHub →** autoriza Netlify → elige `prisma360-web`. No cambies nada (usa `netlify.toml`) y pulsa *Deploy* (la primera vez fallará o saldrá sin datos: falta cargar las variables).
+3. **Site configuration → Environment variables → Add a variable → Import from a .env file** y pega (completando los valores):
+```
+NEXT_PUBLIC_SUPABASE_URL=https://fvhxeatxfdkqszzapypx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<clave publishable de Supabase>
+NEXT_PUBLIC_SITE_URL=https://TU-SITIO.netlify.app
+SUPABASE_SERVICE_ROLE_KEY=<clave service_role de Supabase>   (secreta)
+RESEND_API_KEY=<clave de Resend>                              (secreta)
+NOTIFY_TO=prisma360spa@gmail.com
+CRON_SECRET=<texto aleatorio largo>                           (secreta)
+```
+   Dónde están: Supabase → Project Settings → API Keys (`publishable` y `service_role`); Resend → API Keys → Create.
+4. **Deploys → Trigger deploy → Deploy site.** Cuando termine, abre la URL y revisa `docs/INFORME_PRUEBAS.md`.
 
 ## B. Recuperar la URL original `prisma360-soluciones.netlify.app`
 Esa URL pertenece al sitio actual (cuenta desconocida). Opciones:

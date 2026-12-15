@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { enviarNotificacion } from '@/lib/notificar';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -54,6 +55,11 @@ export async function POST(req: Request) {
     console.error('crear_cotizacion falló:', error.code, error.message);
     const permiso = error.code === '42501';
     return NextResponse.json({ error: permiso ? 'El servidor no está configurado para recibir solicitudes (falta SUPABASE_SERVICE_ROLE_KEY).' : 'No pudimos registrar tu solicitud.' }, { status: 500 });
+  }
+  if (!data.duplicada && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    // Aviso por correo al equipo comercial; si falla, queda pendiente y lo reintenta la función programada.
+    const { data: n } = await db.from('notificaciones').select('id').eq('cotizacion_id', data.id).eq('estado', 'pendiente').limit(1).maybeSingle();
+    if (n) await enviarNotificacion(db, n.id).catch((e) => console.error('notificación:', e));
   }
   return NextResponse.json({ numero: data.numero, duplicada: Boolean(data.duplicada) });
 }
