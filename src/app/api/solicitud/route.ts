@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { enviarNotificacion } from '@/lib/notificar';
+import { enviarAviso } from '@/lib/notificar';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
  * Recibe las solicitudes del cotizador y del formulario de contacto y las registra con la función
- * crear_cotizacion de Supabase (que NO está abierta al rol público).
- * Requiere la variable de entorno SUPABASE_SERVICE_ROLE_KEY (solo en el servidor; jamás en el repositorio).
+ * solicitud_publica de Supabase (valida, limita el uso y llama a crear_cotizacion, que está cerrada al público).
+ * No usa claves privadas de Supabase; la única clave secreta del servidor es RESEND_API_KEY.
  */
 const intentos = new Map<string, number[]>();
 const limitado = (ip: string) => {
@@ -47,19 +47,19 @@ export async function POST(req: Request) {
     utm_source: txt(b.utm_source, 200), utm_medium: txt(b.utm_medium, 200), utm_campaign: txt(b.utm_campaign, 200), utm_term: txt(b.utm_term, 200), utm_content: txt(b.utm_content, 200),
   };
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
-  const llave = process.env.SUPABASE_SERVICE_ROLE_KEY || (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string);
-  const db = createClient(url, llave, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await db.rpc('crear_cotizacion', { payload });
+  // Solo clave pública: la función solicitud_publica valida, limita el uso y registra la solicitud.
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL as string, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await db.rpc('solicitud_publica', { payload });
   if (error) {
-    console.error('crear_cotizacion falló:', error.code, error.message);
-    const permiso = error.code === '42501';
-    return NextResponse.json({ error: permiso ? 'El servidor no está configurado para recibir solicitudes (falta SUPABASE_SERVICE_ROLE_KEY).' : 'No pudimos registrar tu solicitud.' }, { status: 500 });
+    console.error('solicitud_publica falló:', error.code, error.message);
+    const limite = /limite_excedido/.test(error.message);
+    return NextResponse.json({ error: limite ? 'Recibimos muchas solicitudes con estos datos. Inténtalo más tarde o escríbenos por WhatsApp.' : 'No pudimos registrar tu solicitud.' }, { status: limite ? 429 : 500 });
   }
-  if (!data.duplicada && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    // Aviso por correo al equipo comercial; si falla, queda pendiente y lo reintenta la función programada.
-    const { data: n } = await db.from('notificaciones').select('id').eq('cotizacion_id', data.id).eq('estado', 'pendiente').limit(1).maybeSingle();
-    if (n) await enviarNotificacion(db, n.id).catch((e) => console.error('notificación:', e));
+  if (!data.duplicada) {
+    // Aviso por correo al equipo comercial; si falla, la notificación queda pendiente y se puede reenviar desde el panel.
+    const r = await enviarAviso({ numero: data.numero, tipo: payload.tipo, nombre, empresa: empresa || undefined, email, telefono, comentarios,
+      items: items.map((i) => ({ nombre: i.nombre, cantidad: i.cantidad, talla: i.talla })) }, `solicitud-${data.id}`);
+    await db.rpc('marcar_notificacion', { p_cotizacion: data.id, p_estado: r.ok ? 'enviada' : 'pendiente', p_proveedor: r.ok ? r.id : null, p_destinatario: r.ok ? r.para : null, p_error: r.ok ? null : r.error });
   }
   return NextResponse.json({ numero: data.numero, duplicada: Boolean(data.duplicada) });
 }

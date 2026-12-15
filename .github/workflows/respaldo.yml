@@ -1,0 +1,30 @@
+name: Respaldo semanal de Supabase
+# Cada domingo guarda un volcado completo de la base y copia de las fotos como artefacto (90 días).
+# Requiere el secreto de GitHub SUPABASE_DB_URL (Supabase → Connect → Session pooler → cadena de conexión con tu contraseña).
+on:
+  schedule: [{ cron: '17 6 * * 0' }]
+  workflow_dispatch:
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar secreto
+        run: test -n "${{ secrets.SUPABASE_DB_URL }}" || { echo "::error::Falta el secreto SUPABASE_DB_URL"; exit 1; }
+      - name: Instalar cliente de PostgreSQL 17
+        run: |
+          sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+          wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /etc/apt/trusted.gpg.d/pgdg.asc >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Volcado de la base (esquema public)
+        env: { DB: '${{ secrets.SUPABASE_DB_URL }}' }
+        run: |
+          mkdir respaldo && cd respaldo
+          pg_dump "$DB" --schema=public --no-owner --no-privileges -Fc -f base_public.dump
+          psql "$DB" -At -c "select name from storage.objects where bucket_id='media'" > fotos.txt
+      - name: Copiar fotos del bucket público
+        env: { SUPABASE_URL: '${{ vars.SUPABASE_URL }}' }
+        run: |
+          cd respaldo && mkdir -p media
+          while read -r f; do mkdir -p "media/$(dirname "$f")"; curl -sSf "$SUPABASE_URL/storage/v1/object/public/media/$f" -o "media/$f"; done < fotos.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: respaldo-prisma360-${{ github.run_number }}, path: respaldo, retention-days: 90 }

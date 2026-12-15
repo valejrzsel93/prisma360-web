@@ -6,7 +6,7 @@ import { StaffGate, useStaff } from '@/lib/admin';
 import { supabaseBrowser } from '@/lib/supabase';
 
 const NAV = [
-  ['/admin/cotizaciones', 'Cotizaciones'], ['/admin/productos', 'Productos'], ['/admin/importar', 'Importar CSV'],
+  ['/admin/cotizaciones', 'Cotizaciones'], ['/admin/clientes', 'Clientes'], ['/admin/productos', 'Productos'], ['/admin/importar', 'Importar CSV'],
   ['/admin/testimonios', 'Testimonios'], ['/admin/blog', 'Blog'], ['/admin/configuracion', 'Configuración'],
 ] as const;
 

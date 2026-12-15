@@ -5,6 +5,7 @@ import { categoriaDe, imagenPrincipal, lineaDe, loadProducto, marcaLabel, SITE }
 import { caracteristicas, descripcionPublica } from '@/lib/atributos';
 import { ProductCard } from '@/components/ProductCard';
 import { AddToQuote } from '@/components/AddToQuote';
+import { ZoomImagen } from '@/components/ZoomImagen';
 
 // Ficha DINÁMICA: se genera bajo demanda y se renueva cada 60 s. Un producto nuevo creado en el
 // administrador tiene su ficha en el siguiente minuto, sin volver a publicar el sitio (no hay 404).
@@ -54,14 +55,7 @@ export default async function Ficha({ params }: { params: { slug: string } }) {
         </ol>
       </nav>
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
-        <div className="space-y-3">
-          {img ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={img.url} alt={img.alt || p.nombre} width={1000} height={1000} loading="eager" decoding="async" className="w-full rounded-xl bg-white p-4 ring-1 ring-grafito/5" />
-          ) : (
-            <div className="grid aspect-square w-full place-items-center rounded-xl bg-white p-4 text-center text-sm font-semibold text-grafito/50 ring-1 ring-grafito/5">Imagen próximamente</div>
-          )}
-        </div>
+        <ZoomImagen imagenes={(p.imagenes ?? []).filter((x) => x?.url)} nombre={p.nombre} />
         <div>
           {c && <p className="eyebrow">{c.nombre}</p>}
           <h1 className="mt-2 text-3xl font-extrabold leading-tight">{p.nombre}</h1>

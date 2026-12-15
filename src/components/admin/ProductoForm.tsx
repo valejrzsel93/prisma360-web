@@ -84,6 +84,13 @@ export function ProductoForm({ id }: { id?: string }) {
     if (!id) router.replace('/admin/productos');
   }
 
+  async function eliminar() {
+    if (!id || !confirm(`¿Eliminar definitivamente "${p.nombre}"? Esta acción no se puede deshacer. Si solo quieres sacarlo de la web, desmarca "Visible en el sitio".`)) return;
+    const { error } = await db.from('productos').delete().eq('id', id);
+    if (error) setMsg(error.code === '23503' ? 'No se puede eliminar: el producto aparece en cotizaciones. Ocúltalo desmarcando "Visible en el sitio".' : error.message);
+    else router.replace('/admin/productos');
+  }
+
   if (!cargado) return <p className="text-grafito/70">Cargando producto…</p>;
   const raices = cats.filter((c) => !c.parent_id);
   return (
@@ -125,7 +132,8 @@ export function ProductoForm({ id }: { id?: string }) {
         <div><label className="label" htmlFor="st">Título SEO</label><input id="st" className="input" value={p.seo_titulo} onChange={(e) => set('seo_titulo', e.target.value)} /></div>
         <div><label className="label" htmlFor="sd">Descripción SEO</label><input id="sd" className="input" value={p.seo_descripcion} onChange={(e) => set('seo_descripcion', e.target.value)} /></div>
       </div>
-      <button className="btn-primary" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar producto'}</button>
+      <div className="flex flex-wrap gap-3"><button className="btn-primary" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar producto'}</button>
+        {id && <button type="button" onClick={eliminar} className="btn border border-red-300 text-red-700 hover:bg-red-50">Eliminar producto</button>}</div>
     </form>
   );
 }

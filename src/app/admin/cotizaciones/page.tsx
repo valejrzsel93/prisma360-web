@@ -25,6 +25,14 @@ export default function Cotizaciones() {
   const [acts, setActs] = useState<Act[]>([]);
   const [msg, setMsg] = useState('');
   const [manual, setManual] = useState(false);
+  const [pend, setPend] = useState(0);
+  const contarPend = useCallback(async () => { const { count } = await db.from('notificaciones').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'); setPend(count ?? 0); }, [db]);
+  useEffect(() => { contarPend(); }, [contarPend]);
+  async function reenviar() {
+    const tk = (await db.auth.getSession()).data.session?.access_token;
+    const r = await fetch('/api/notificaciones/reenviar', { method: 'POST', headers: { Authorization: `Bearer ${tk}` } }); const j = await r.json();
+    setMsg(r.ok ? `Avisos reenviados: ${j.enviadas}; con error: ${j.fallidas}.` : j.error); contarPend();
+  }
 
   const cargar = useCallback(async () => {
     let q = db.from('cotizaciones').select('id,numero,estado,tipo,origen,comentarios,observaciones,created_at,region,comuna,contactos(nombre,email,telefono,acepta_comunicaciones),empresas(nombre),cotizacion_items(id,nombre_producto,cantidad,talla,notas)').order('created_at', { ascending: false }).limit(500);
@@ -86,6 +94,7 @@ export default function Cotizaciones() {
           <button className="btn-primary !py-2" onClick={() => setManual(!manual)}>Registrar manualmente</button>
         </div>
       </div>
+      {pend > 0 && <p className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-naranja/10 p-3 text-sm">Hay {pend} aviso(s) por correo sin enviar. <button className="font-bold text-naranja-700 underline" onClick={reenviar}>Reenviar ahora</button></p>}
       {msg && <p role="status" className="mt-3 rounded-lg bg-gris-100 p-3 text-sm">{msg}</p>}
       {manual && (
         <form onSubmit={registrarManual} className="card mt-4 grid gap-3 p-5 sm:grid-cols-2">
