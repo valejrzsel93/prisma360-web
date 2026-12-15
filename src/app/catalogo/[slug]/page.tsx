@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { categoriaDe, imagenPrincipal, loadProducto, marcaLabel, raizDe, SITE, type Producto } from '@/lib/catalogo';
+import { categoriaDe, imagenPrincipal, lineaDe, loadProducto, marcaLabel, SITE } from '@/lib/catalogo';
+import { caracteristicas, descripcionPublica } from '@/lib/atributos';
 import { ProductCard } from '@/components/ProductCard';
 import { AddToQuote } from '@/components/AddToQuote';
 
@@ -22,30 +23,18 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-function caracteristicas(p: Producto, catNombre: string): [string, string][] {
-  const rows: [string, string][] = [];
-  if (p.marca) rows.push(['Marca', marcaLabel(p.marca)]);
-  rows.push(['Modelo', p.nombre.replace(/\s[–-]\s.*$/, '')]);
-  if (p.sku) rows.push(['Código', p.sku]);
-  if (catNombre) rows.push(['Tipo de producto', catNombre]);
-  const esp = (p.especificaciones ?? {}) as Record<string, unknown>;
-  Object.entries(esp).forEach(([k, v]) => {
-    if (k === 'verificacion' || v === null || v === '' || typeof v === 'object') return; // "verificacion" es una nota interna
-    rows.push([k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), String(v)]);
-  });
-  return rows;
-}
-
 export default async function Ficha({ params }: { params: { slug: string } }) {
   const { producto: p, cat } = await loadProducto(params.slug);
   if (!p) notFound();
   const c = categoriaDe(p, cat);
-  const root = raizDe(c, cat);
   const img = imagenPrincipal(p);
-  const rel = cat.productos.filter((x) => x.id !== p.id && raizDe(categoriaDe(x, cat), cat)?.id === root?.id).slice(0, 4);
-  const fill = rel.length < 4 ? cat.productos.filter((x) => x.id !== p.id && !rel.includes(x)).slice(0, 4 - rel.length) : [];
-  const relacionados = [...rel, ...fill];
-  const rows = caracteristicas(p, c?.nombre ?? '');
+  // Relacionados: misma línea, luego misma marca y luego el resto del catálogo (como la web original).
+  const linea = lineaDe(p, cat);
+  const otros = cat.productos.filter((x) => x.id !== p.id);
+  const relacionados = [...otros.filter((x) => lineaDe(x, cat) === linea), ...otros.filter((x) => x.marca === p.marca && lineaDe(x, cat) !== linea), ...otros.filter((x) => x.marca !== p.marca)].slice(0, 4);
+  const mostrarLinea = p.marca === 'MACME' || p.marca === 'NORSEG';
+  const desc = descripcionPublica(p);
+  const rows = caracteristicas(p, cat);
   const marca = marcaLabel(p.marca);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Product', name: p.nombre, description: p.descripcion_corta || p.descripcion || undefined,
@@ -61,7 +50,7 @@ export default async function Ficha({ params }: { params: { slug: string } }) {
         <ol className="flex flex-wrap gap-1">
           <li><Link className="hover:text-naranja-700" href="/catalogo">Catálogo</Link> /</li>
           {c && <li><Link className="hover:text-naranja-700" href={`/catalogo?categoria=${c.slug}`}>{c.nombre}</Link> /</li>}
-          <li aria-current="page" className="text-grafito/80">{p.nombre}</li>
+          <li aria-current="page" className="text-grafito/80">{rows.find(([k]) => k === 'Modelo')?.[1] ?? p.nombre}</li>
         </ol>
       </nav>
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
@@ -76,8 +65,8 @@ export default async function Ficha({ params }: { params: { slug: string } }) {
         <div>
           {c && <p className="eyebrow">{c.nombre}</p>}
           <h1 className="mt-2 text-3xl font-extrabold leading-tight">{p.nombre}</h1>
-          {marca && <p className="mt-2 text-sm text-grafito/70">Marca: <Link className="font-semibold text-naranja-700 hover:underline" href={`/catalogo?marca=${encodeURIComponent(p.marca!)}`}>{marca}</Link></p>}
-          {(p.descripcion_corta || p.descripcion) && <p className="mt-5 whitespace-pre-line leading-relaxed text-grafito/85">{p.descripcion || p.descripcion_corta}</p>}
+          {marca && <p className="mt-2 text-sm text-grafito/70">Marca: <Link className="font-semibold text-naranja-700 hover:underline" href={`/catalogo?marca=${encodeURIComponent(p.marca!)}`}>{marca}</Link>{mostrarLinea && <> · Línea: <Link className="font-semibold text-naranja-700 hover:underline" href={`/catalogo?linea=${encodeURIComponent(linea)}`}>{linea}</Link></>}</p>}
+          {desc && <p className="mt-5 whitespace-pre-line leading-relaxed text-grafito/85">{desc}</p>}
           <section className="mt-6" aria-labelledby="car-h">
             <h2 id="car-h" className="font-display text-lg font-bold">Características</h2>
             <table className="mt-2 w-full text-sm">

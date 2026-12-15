@@ -33,6 +33,10 @@
   .input { @apply min-h-[44px] w-full rounded-lg border border-grafito/25 bg-white px-4 py-3 text-sm outline-none transition focus:border-grafito focus:ring-2 focus:ring-naranja/40; }
   .label { @apply mb-1 block text-sm font-semibold; }
   .faceta { height: 4px; background: linear-gradient(90deg, var(--p360-turquesa) 0 34%, var(--p360-violeta) 34% 67%, var(--p360-naranjo) 67% 100%); }
+  .prose-p360 h2 { @apply mb-3 mt-8 text-2xl font-bold; }
+  .prose-p360 p { @apply my-4 leading-relaxed text-grafito/85; }
+  .prose-p360 ul { @apply my-4 list-disc pl-6; }
+  .prose-p360 blockquote { @apply my-6 rounded-lg border-l-4 border-naranja bg-naranja/10 px-4 py-3 text-sm; }
   .rise { animation: rise 0.55s ease both; }
   .rise-2 { animation: rise 0.55s ease 0.1s both; }
   @media (prefers-reduced-motion: reduce) { .rise, .rise-2 { animation: none; } }

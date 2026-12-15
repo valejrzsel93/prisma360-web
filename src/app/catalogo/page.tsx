@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { contar, filtrar, loadCatalogo, lineaDe, marcaLabel, categoriaDe, raizDe, familiaSlugs, POR_PAGINA, type Catalogo } from '@/lib/catalogo';
+import { aplicar, contar, filtrar, loadCatalogo, lineaDe, marcaLabel, categoriaDe, raizDe, type Catalogo } from '@/lib/catalogo';
 import { ProductCard } from '@/components/ProductCard';
 
 export const revalidate = 60;
@@ -22,15 +22,17 @@ const href = (sp: SP, patch: Partial<SP>) => {
 function Filtros({ sp, cat }: { sp: SP; cat: Catalogo }) {
   const roots = cat.categorias.filter((c) => !c.parent_id).sort((a, b) => a.orden - b.orden);
   const cntRoot = new Map<string, number>();
-  cat.productos.forEach((p) => { const r = raizDe(categoriaDe(p, cat), cat); if (r) cntRoot.set(r.slug, (cntRoot.get(r.slug) ?? 0) + 1); });
-  const activeRoot = sp.categoria ? raizDe(cat.categorias.find((c) => c.slug === sp.categoria) ?? null, cat)?.slug : undefined;
-  const marcas = contar(cat.productos, (p) => p.marca ?? '');
-  const lineas = contar(cat.productos, (p) => lineaDe(p, cat));
+  const hojas = new Set<string>();
+  aplicar(cat, sp, 'categoria').forEach((p) => { const c = categoriaDe(p, cat); const r = raizDe(c, cat); if (r) cntRoot.set(r.slug, (cntRoot.get(r.slug) ?? 0) + 1); if (c) hojas.add(c.slug); });
+  const activa = sp.categoria ? cat.categorias.find((c) => c.slug === sp.categoria) ?? null : null;
+  const activeRoot = raizDe(activa, cat)?.slug;
+  const marcas = contar(aplicar(cat, sp, 'marca'), (p) => p.marca ?? '');
+  const lineas = contar(aplicar(cat, sp, 'linea'), (p) => lineaDe(p, cat));
   const Item = ({ to, on, label, n }: { to: string; on: boolean; label: string; n?: number }) => (
     <li><Link className={on ? 'font-bold text-naranja-700' : 'hover:text-naranja-700'} href={to}>{label}{n !== undefined && <> <span className="text-grafito/65">({n})</span></>}</Link></li>
   );
   return (
-    <div className="space-y-6">
+    <>
       <form className="space-y-3" role="search" action="/catalogo">
         <p className="label">Buscar por nombre, marca o modelo</p>
         <input aria-label="Buscar por nombre, marca o modelo" className="input" name="q" defaultValue={sp.q ?? ''} />
@@ -39,19 +41,33 @@ function Filtros({ sp, cat }: { sp: SP; cat: Catalogo }) {
       <nav aria-label="Categorías"><p className="label">Categoría</p>
         <ul className="space-y-1 text-sm">
           <Item to="/catalogo" on={!sp.categoria} label="Todas" />
-          {roots.filter((r) => cntRoot.get(r.slug)).map((r) => <Item key={r.id} to={href({}, { categoria: r.slug })} on={activeRoot === r.slug} label={r.nombre} n={cntRoot.get(r.slug)} />)}
+          {roots.filter((r) => cntRoot.get(r.slug)).map((r) => {
+            const hijos = cat.categorias.filter((c) => c.parent_id === r.id && hojas.has(c.slug));
+            return (
+              <li key={r.id}>
+                <Link className={activeRoot === r.slug ? 'font-bold text-naranja-700' : 'hover:text-naranja-700'} href={href({}, { categoria: r.slug })}>{r.nombre} <span className="text-grafito/65">({cntRoot.get(r.slug)})</span></Link>
+                {activeRoot === r.slug && hijos.length > 0 && (
+                  <ul className="ml-3 mt-1 space-y-1 border-l pl-3">
+                    {hijos.map((h) => <li key={h.id}><Link className={sp.categoria === h.slug ? 'font-bold text-naranja-700' : 'hover:text-naranja-700'} href={href({}, { categoria: h.slug })}>{h.nombre}</Link></li>)}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul></nav>
       <nav aria-label="Marcas"><p className="label">Marca</p>
         <ul className="space-y-1 text-sm">
           <Item to="/catalogo" on={!sp.marca} label="Todas" />
           {marcas.map(([m, n]) => <Item key={m} to={href({}, { marca: m })} on={sp.marca === m} label={marcaLabel(m)} n={n} />)}
         </ul></nav>
-      <nav aria-label="Líneas"><p className="label">Línea</p>
-        <ul className="space-y-1 text-sm">
-          <Item to="/catalogo" on={!sp.linea} label="Todas" />
-          {lineas.map(([l, n]) => <Item key={l} to={href({}, { linea: l })} on={sp.linea === l} label={l} n={n} />)}
-        </ul></nav>
-    </div>
+      {lineas.length > 1 && (
+        <nav aria-label="Líneas"><p className="label">Línea</p>
+          <ul className="space-y-1 text-sm">
+            <Item to="/catalogo" on={!sp.linea} label="Todas" />
+            {lineas.map(([l, n]) => <Item key={l} to={href({}, { linea: l })} on={sp.linea === l} label={l} n={n} />)}
+          </ul></nav>
+      )}
+    </>
   );
 }
 
@@ -59,16 +75,16 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
   const cat = await loadCatalogo();
   const sp = searchParams;
   const r = filtrar(cat, { q: sp.q, categoria: sp.categoria, marca: sp.marca, linea: sp.linea, page: Number(sp.page) || 1 });
-  void familiaSlugs; void POR_PAGINA;
   const filtrado = Boolean(sp.q || sp.categoria || sp.marca || sp.linea);
   return (
     <div className="container-p section">
       <h1 className="text-4xl font-extrabold">Catálogo de productos</h1>
-      <p className="mt-2 text-grafito/70">Agrega los productos que necesitas y solicita una cotización. {r.total} productos.</p>
+      <p className="mt-2 text-grafito/70">Agrega los productos que necesitas y solicita una cotización. {r.total} {r.total === 1 ? 'producto' : 'productos'}.</p>
+      {filtrado && <p className="mt-2 text-sm"><Link className="font-semibold text-naranja-700 hover:underline" href="/catalogo">Quitar filtros</Link></p>}
       <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside aria-label="Filtros">
-          <details className="card p-4 lg:hidden"><summary className="cursor-pointer font-semibold">Filtros y categorías</summary><div className="mt-4"><Filtros sp={sp} cat={cat} /></div></details>
-          <div className="hidden lg:block"><Filtros sp={sp} cat={cat} /></div>
+          <details className="card p-4 lg:hidden"><summary className="cursor-pointer font-semibold">Filtros y categorías</summary><div className="mt-4 space-y-6"><Filtros sp={sp} cat={cat} /></div></details>
+          <div className="hidden space-y-6 lg:block"><Filtros sp={sp} cat={cat} /></div>
         </aside>
         <div>
           {r.items.length === 0 ? (
@@ -88,7 +104,6 @@ export default async function Catalogo({ searchParams }: { searchParams: SP }) {
               {r.page < r.paginas && <Link className="btn-ghost" rel="next" href={href(sp, { page: String(r.page + 1) })}>Siguiente →</Link>}
             </nav>
           )}
-          {filtrado && r.items.length > 0 && <p className="mt-6 text-center text-sm"><Link className="font-semibold text-naranja-700 hover:underline" href="/catalogo">Quitar filtros</Link></p>}
         </div>
       </div>
     </div>

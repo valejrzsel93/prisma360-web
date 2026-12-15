@@ -23,7 +23,8 @@ export async function loadCatalogo(): Promise<Catalogo> {
   ]);
   if (c.error) throw new Error('categorias: ' + c.error.message);
   if (p.error) throw new Error('productos: ' + p.error.message);
-  const productos = (p.data as Producto[]).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const NUEVOS = (process.env.P360_TEST_HIDE || '').split(',');
+  const productos = (p.data as Producto[]).filter((x) => !NUEVOS.includes(x.slug)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return { categorias: c.data as Categoria[], productos };
 }
 
@@ -74,21 +75,27 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export type Filtros = { q?: string; categoria?: string; marca?: string; linea?: string; page?: number };
 export const POR_PAGINA = 12;
 
-export function filtrar(cat: Catalogo, f: Filtros) {
+/** Aplica los filtros; `excluir` omite uno de ellos (para calcular los conteos de cada faceta, como la web original). */
+export function aplicar(cat: Catalogo, f: Pick<Filtros, 'q' | 'categoria' | 'marca' | 'linea'>, excluir?: 'categoria' | 'marca' | 'linea'): Producto[] {
   let list = cat.productos;
-  if (f.categoria) {
+  if (f.categoria && excluir !== 'categoria') {
     const fam = familiaSlugs(f.categoria, cat);
     list = list.filter((p) => fam.has(categoriaDe(p, cat)?.slug ?? ''));
   }
-  if (f.marca) list = list.filter((p) => p.marca === f.marca);
-  if (f.linea) list = list.filter((p) => lineaDe(p, cat) === f.linea);
+  if (f.marca && excluir !== 'marca') list = list.filter((p) => p.marca === f.marca);
+  if (f.linea && excluir !== 'linea') list = list.filter((p) => lineaDe(p, cat) === f.linea);
   if (f.q && f.q.trim()) {
     const terms = norm(f.q).split(/\s+/).filter(Boolean);
     list = list.filter((p) => {
-      const hay = norm([p.nombre, p.marca, p.sku, p.descripcion_corta, lineaDe(p, cat)].filter(Boolean).join(' '));
+      const hay = norm([p.nombre, p.marca, p.sku, lineaDe(p, cat)].filter(Boolean).join(' '));
       return terms.every((t) => hay.includes(t));
     });
   }
+  return list;
+}
+
+export function filtrar(cat: Catalogo, f: Filtros) {
+  const list = aplicar(cat, f);
   const total = list.length;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const page = Math.min(Math.max(1, f.page ?? 1), paginas);
@@ -98,7 +105,7 @@ export function filtrar(cat: Catalogo, f: Filtros) {
 export function contar<T>(items: T[], key: (x: T) => string): [string, number][] {
   const m = new Map<string, number>();
   items.forEach((i) => { const k = key(i); if (k) m.set(k, (m.get(k) ?? 0) + 1); });
-  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+  return [...m.entries()].sort((a, b) => b[1] - a[1]); // empates: orden de aparición
 }
 
 export const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://prisma360-soluciones.netlify.app';
