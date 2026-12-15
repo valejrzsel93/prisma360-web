@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Compara las 95 fichas originales publicadas con la reconstrucción local (tabla de características, título, descripción)."""
-import json,re,html,urllib.request,sys
+import json,re,html,urllib.request,sys,os
 O=json.load(open('/tmp/claude-0/s/882256532303/scratchpad/orig_fichas.json'))
 bad=0
 for slug,r in O.items():
-    t=urllib.request.urlopen(f'http://localhost:3100/catalogo/{slug}').read().decode()
+    t=urllib.request.urlopen(os.environ.get('BASE','http://localhost:3100')+f'/catalogo/{slug}').read().decode()
     t=t.replace('<!-- -->','')
     h1=html.unescape(re.search(r'<h1[^>]*>(.*?)</h1>',t,re.S).group(1))
     tb=re.search(r'<table.*?</table>',t,re.S)

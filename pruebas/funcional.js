@@ -1,6 +1,7 @@
 // Pruebas funcionales de extremo a extremo contra el sitio local. Uso: node funcional.js
 const { chromium } = require('playwright');
-const BASE = 'http://localhost:3100';
+const BASE = process.env.BASE || 'http://localhost:3100';
+const api = (p, data) => p.evaluate(async (d) => { const r = await fetch('/api/solicitud', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); return { status: r.status, body: await r.json().catch(() => ({})) }; }, data);
 const res = [];
 const ok = (n, c, extra = '') => { res.push([n, !!c, extra]); console.log((c ? 'OK   ' : 'FALLA') + ' ' + n + (extra ? ' — ' + extra : '')); };
 (async () => {
@@ -39,12 +40,12 @@ const ok = (n, c, extra = '') => { res.push([n, !!c, extra]); console.log((c ? '
   const num = ((await p.locator('main').innerText()).match(/PR-\d{4}-\d+/) || [])[0];
   ok('Envío real del cotizador registra la solicitud en Supabase', !!num, num);
   await p.screenshot({ path: 'capturas-funcionales/cotizar-enviado.png' });
-  const v1 = await p.request.post(BASE + '/api/solicitud', { data: { idempotency_key: 'abc12345', contacto: { nombre: 'x', email: 'mal', telefono: '1' }, comentarios: '', consentimiento_respuesta: true } });
-  ok('API rechaza datos inválidos (400)', v1.status() === 400);
-  const v2 = await p.request.post(BASE + '/api/solicitud', { data: { idempotency_key: 'abc12345', website: 'robot', contacto: {} } });
-  ok('API ignora robots (campo trampa) sin guardar nada', v2.status() === 200 && (await v2.json()).numero === '—');
-  const v3 = await p.request.post(BASE + '/api/solicitud', { data: { idempotency_key: 'abc12345', contacto: { nombre: 'Prueba Validación', email: 'a@b.cl', telefono: '+56911112222' }, comentarios: 'hola mundo', consentimiento_respuesta: false } });
-  ok('API exige aceptar la política de privacidad', v3.status() === 400);
+  const v1 = await api(p, { idempotency_key: 'abc12345', contacto: { nombre: 'x', email: 'mal', telefono: '1' }, comentarios: '', consentimiento_respuesta: true });
+  ok('API rechaza datos inválidos (400)', v1.status === 400);
+  const v2 = await api(p, { idempotency_key: 'abc12345', website: 'robot', contacto: {} });
+  ok('API ignora robots (campo trampa) sin guardar nada', v2.status === 200 && v2.body.numero === '—');
+  const v3 = await api(p, { idempotency_key: 'abc12345', contacto: { nombre: 'Prueba Validación', email: 'a@b.cl', telefono: '+56911112222' }, comentarios: 'hola mundo', consentimiento_respuesta: false });
+  ok('API exige aceptar la política de privacidad', v3.status === 400);
 
   // 5. Formulario de contacto
   await p.goto(BASE + '/contacto'); ok('Contacto muestra el formulario', (await p.locator('main form').count()) === 1);
