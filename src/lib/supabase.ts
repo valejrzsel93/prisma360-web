@@ -13,6 +13,14 @@ export function supabaseServer(): SupabaseClient {
   });
 }
 
+/** Lectura sin caché: se usa para no devolver 404 a un producto recién creado que aún no está en la caché de 60 s. */
+export function supabaseFresh(): SupabaseClient {
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
+  });
+}
+
 let browserClient: SupabaseClient | null = null;
 /** Cliente del navegador: cotizador (RPC pública) y panel de administración (sesión de Supabase Auth). */
 export function supabaseBrowser(): SupabaseClient {

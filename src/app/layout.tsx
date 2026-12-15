@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: 'Prisma 360 Soluciones | Equipos de protección personal para empresas', template: '%s | Prisma 360' },
   description: 'Prisma 360 Soluciones: equipos de protección personal para empresas y trabajadores. Calzado de seguridad, guantes y más. Solicita tu cotización.',
-  openGraph: { siteName: 'Prisma 360 Soluciones', locale: 'es_CL', type: 'website' },
+  openGraph: { siteName: 'Prisma 360 Soluciones', locale: 'es_CL', type: 'website', images: [{ url: '/og-prisma360.png', width: 1200, height: 630 }] },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0d0d0d' };
 

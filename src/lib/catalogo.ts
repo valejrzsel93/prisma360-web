@@ -1,4 +1,4 @@
-import { supabaseServer } from './supabase';
+import { supabaseFresh, supabaseServer } from './supabase';
 
 export type Imagen = { url: string; alt?: string; origen?: string; provisional?: boolean };
 export type Categoria = {
@@ -30,7 +30,13 @@ export async function loadCatalogo(): Promise<Catalogo> {
 
 export async function loadProducto(slug: string): Promise<{ producto: Producto | null; cat: Catalogo }> {
   const cat = await loadCatalogo();
-  return { producto: cat.productos.find((x) => x.slug === slug) ?? null, cat };
+  let producto = cat.productos.find((x) => x.slug === slug) ?? null;
+  if (!producto) {
+    // Producto recién creado en el administrador: se busca directo en la base antes de responder 404.
+    const { data } = await supabaseFresh().from('productos').select(COLS).eq('slug', slug).eq('activo', true).maybeSingle();
+    if (data) { producto = data as Producto; cat.productos = [...cat.productos, producto]; }
+  }
+  return { producto, cat };
 }
 
 export const marcaLabel = (m: string | null) => (m ? m.replace(/([a-z])([A-Z])/g, '$1 $2') : '');

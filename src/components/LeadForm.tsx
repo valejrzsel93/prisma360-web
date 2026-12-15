@@ -16,13 +16,12 @@ export function LeadForm({ tipo }: { tipo: 'cotizacion' | 'contacto' }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    if (f.get('website')) { setEstado('ok'); setNumero('—'); return; } // campo trampa: un robot lo completó
     setEstado('enviando'); setError('');
     try {
       const r = await enviarSolicitud({
         tipo, nombre: String(f.get('nombre')).trim(), empresa: String(f.get('empresa') || '').trim(), telefono: String(f.get('telefono')).trim(),
         email: String(f.get('email')).trim(), comentarios: String(f.get('comentarios')).trim(), items: esCot ? items : [],
-      }, key.current);
+      }, key.current, String(f.get('website') || ''));
       setNumero(r.numero); setEstado('ok'); if (esCot) clear();
     } catch (err) {
       setEstado('error'); setError('No pudimos enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.');
