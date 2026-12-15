@@ -7,6 +7,12 @@ export default function Login() {
   const router = useRouter();
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
+  async function olvide() {
+    const email = (document.getElementById('email') as HTMLInputElement).value.trim();
+    if (!email) { setError('Escribe tu correo y vuelve a pulsar «¿Olvidaste tu contraseña?».'); return; }
+    const { error } = await supabaseBrowser().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/admin/restablecer` });
+    setError(error ? 'No se pudo enviar el correo. Inténtalo en unos minutos.' : 'Si el correo está registrado, te enviamos un enlace para crear una nueva contraseña.');
+  }
   async function entrar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setCargando(true); setError('');
     const f = new FormData(e.currentTarget);
@@ -24,6 +30,7 @@ export default function Login() {
         <div><label className="label" htmlFor="password">Contraseña</label><input id="password" name="password" type="password" required autoComplete="current-password" className="input" /></div>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <button className="btn-primary w-full" disabled={cargando}>{cargando ? 'Ingresando…' : 'Ingresar'}</button>
+        <button type="button" onClick={olvide} className="w-full text-center text-sm font-semibold text-naranja-700 hover:underline">¿Olvidaste tu contraseña?</button>
       </form>
     </div>
   );

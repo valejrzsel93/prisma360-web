@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title: producto.seo_titulo || producto.nombre,
     description: producto.seo_descripcion || `${producto.nombre}${marca ? ` · ${marca}` : ''}. Solicita tu cotización en Prisma 360.`,
     alternates: { canonical: `/catalogo/${producto.slug}` },
-    openGraph: { images: imagenPrincipal(producto) ? [imagenPrincipal(producto)!.url] : undefined },
+    openGraph: { images: imagenPrincipal(producto) ? [imagenPrincipal(producto)!.url] : undefined }, // las rutas relativas se resuelven con metadataBase
   };
 }
 
@@ -39,7 +39,7 @@ export default async function Ficha({ params }: { params: { slug: string } }) {
   const marca = marcaLabel(p.marca);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Product', name: p.nombre, description: p.descripcion_corta || p.descripcion || undefined,
-      brand: marca ? { '@type': 'Brand', name: marca } : undefined, image: img ? [img.url] : undefined, url: `${SITE}/catalogo/${p.slug}`, category: c?.nombre },
+      brand: marca ? { '@type': 'Brand', name: marca } : undefined, image: img ? [img.url.startsWith('/') ? SITE + img.url : img.url] : undefined, url: `${SITE}/catalogo/${p.slug}`, category: c?.nombre },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE }, { '@type': 'ListItem', position: 2, name: 'Catálogo', item: `${SITE}/catalogo` },
       { '@type': 'ListItem', position: 3, name: p.nombre, item: `${SITE}/catalogo/${p.slug}` }] },

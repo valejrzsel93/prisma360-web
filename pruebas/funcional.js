@@ -34,16 +34,17 @@ const ok = (n, c, extra = '') => { res.push([n, !!c, extra]); console.log((c ? '
   await p.fill('#nombre', 'PRUEBA RECONSTRUCCION (borrar)'); await p.fill('#empresa', 'PRUEBA RECONSTRUCCION SpA'); await p.fill('#telefono', '+56911112222');
   await p.fill('#email', 'prueba-reconstruccion@example.com'); await p.fill('#comentarios', 'Prueba automática de la reconstrucción. Se borra después.'); await p.check('input[name=c1]');
   await p.getByRole('button', { name: 'Solicitar cotización' }).last().click();
-  // Sin SUPABASE_SERVICE_ROLE_KEY local, el servidor responde con el aviso de configuración (el registro real en la base se verificó aparte con SQL).
-  await p.locator('p[role=alert]').waitFor({ timeout: 20000 });
-  ok('El formulario muestra un error claro si el servidor no puede registrar', /No pudimos enviar/.test(await p.locator('p[role=alert]').innerText()));
+  // Envío real: crea la solicitud en Supabase (datos de prueba "PRUEBA RECONSTRUCCION"; borrar después con SQL).
+  await p.getByText('Número de seguimiento').waitFor({ timeout: 25000 });
+  const num = ((await p.locator('main').innerText()).match(/PR-\d{4}-\d+/) || [])[0];
+  ok('Envío real del cotizador registra la solicitud en Supabase', !!num, num);
+  await p.screenshot({ path: 'capturas-funcionales/cotizar-enviado.png' });
   const v1 = await p.request.post(BASE + '/api/solicitud', { data: { idempotency_key: 'abc12345', contacto: { nombre: 'x', email: 'mal', telefono: '1' }, comentarios: '', consentimiento_respuesta: true } });
   ok('API rechaza datos inválidos (400)', v1.status() === 400);
   const v2 = await p.request.post(BASE + '/api/solicitud', { data: { idempotency_key: 'abc12345', website: 'robot', contacto: {} } });
   ok('API ignora robots (campo trampa) sin guardar nada', v2.status() === 200 && (await v2.json()).numero === '—');
   const v3 = await p.request.post(BASE + '/api/solicitud', { data: { idempotency_key: 'abc12345', contacto: { nombre: 'Prueba Validación', email: 'a@b.cl', telefono: '+56911112222' }, comentarios: 'hola mundo', consentimiento_respuesta: false } });
   ok('API exige aceptar la política de privacidad', v3.status() === 400);
-  await p.screenshot({ path: 'capturas-funcionales/cotizar-error-sin-clave.png' });
 
   // 5. Formulario de contacto
   await p.goto(BASE + '/contacto'); ok('Contacto muestra el formulario', (await p.locator('main form').count()) === 1);
