@@ -12,7 +12,7 @@ import { HomePasos } from '@/components/generated/HomePasos';
 import { HomeDetras } from '@/components/generated/HomeDetras';
 import { HomeMisionVision } from '@/components/generated/HomeMisionVision';
 import { HomeValores } from '@/components/generated/HomeValores';
-import { HomeConfianza } from '@/components/generated/HomeConfianza';
+import { HomeConfianza } from '@/components/HomeConfianza';
 import { HomeCierre } from '@/components/generated/HomeCierre';
 import { imagenPrincipal } from '@/lib/catalogo';
 
@@ -65,7 +65,7 @@ export default async function Home() {
       <HomeDetras />
       <HomeMisionVision />
       <HomeValores />
-      <HomeConfianza />
+      <HomeConfianza productos={cat.productos.length} />
       <HomeCierre />
     </>
   );
