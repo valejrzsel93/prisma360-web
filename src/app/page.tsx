@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { loadCatalogo, raizDe, categoriaDe, SITE, type Producto } from '@/lib/catalogo';
 import { ProductCard } from '@/components/ProductCard';
+import { HeroCarrusel } from '@/components/HeroCarrusel';
 import { HomeHero } from '@/components/generated/HomeHero';
 import { HomeCinta } from '@/components/generated/HomeCinta';
 import { HomeCategorias } from '@/components/generated/HomeCategorias';
@@ -53,6 +54,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
+      <HeroCarrusel />
       <HomeHero cards={heroCards} />
       <HomeCinta />
       <HomeCategorias cnt={cnt} />

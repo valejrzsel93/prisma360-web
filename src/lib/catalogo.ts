@@ -78,12 +78,32 @@ export function familiaSlugs(slug: string, cat: Catalogo): Set<string> {
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export type Filtros = { q?: string; categoria?: string; marca?: string; linea?: string; page?: number };
+export type Filtros = { q?: string; categoria?: string; marca?: string; linea?: string; seccion?: string; page?: number };
+
+/**
+ * Secciones comerciales de la portada. Agrupan categorías existentes (no duplican categorías ni productos):
+ *  - sanitarias: categoría "Productos desechables" y los productos de limpieza/higiene listados abajo.
+ *  - epp: todo lo demás (calzado, protección de manos, ropa de trabajo, seguridad vial, accesorios y soldadura).
+ */
+export const SECCIONES = {
+  epp: { titulo: 'Elementos de Protección Personal (EPP)', corto: 'EPP' },
+  sanitarias: { titulo: 'Soluciones sanitarias', corto: 'Soluciones sanitarias' },
+} as const;
+export type SeccionId = keyof typeof SECCIONES;
+const SANITARIAS_RAICES = ['productos-desechables'];
+const SANITARIAS_PRODUCTOS = ['atrapapolvo-fresh-clean-5l'];
+export const esSeccion = (v?: string): v is SeccionId => v === 'epp' || v === 'sanitarias';
+export function seccionDe(p: Producto, cat: Catalogo): SeccionId {
+  if (SANITARIAS_PRODUCTOS.includes(p.slug)) return 'sanitarias';
+  const raiz = raizDe(categoriaDe(p, cat), cat);
+  return raiz && SANITARIAS_RAICES.includes(raiz.slug) ? 'sanitarias' : 'epp';
+}
 export const POR_PAGINA = 12;
 
 /** Aplica los filtros; `excluir` omite uno de ellos (para calcular los conteos de cada faceta, como la web original). */
-export function aplicar(cat: Catalogo, f: Pick<Filtros, 'q' | 'categoria' | 'marca' | 'linea'>, excluir?: 'categoria' | 'marca' | 'linea'): Producto[] {
+export function aplicar(cat: Catalogo, f: Pick<Filtros, 'q' | 'categoria' | 'marca' | 'linea' | 'seccion'>, excluir?: 'categoria' | 'marca' | 'linea'): Producto[] {
   let list = cat.productos;
+  if (esSeccion(f.seccion)) list = list.filter((p) => seccionDe(p, cat) === f.seccion);
   if (f.categoria && excluir !== 'categoria') {
     const fam = familiaSlugs(f.categoria, cat);
     list = list.filter((p) => fam.has(categoriaDe(p, cat)?.slug ?? ''));
