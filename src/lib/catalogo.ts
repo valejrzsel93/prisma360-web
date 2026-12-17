@@ -8,11 +8,11 @@ export type Categoria = {
 export type Producto = {
   id: string; categoria_id: string | null; nombre: string; slug: string; marca: string | null; sku: string | null;
   descripcion_corta: string | null; descripcion: string | null; especificaciones: Record<string, unknown> | null;
-  imagenes: Imagen[] | null; destacado: boolean; seo_titulo: string | null; seo_descripcion: string | null;
+  imagenes: Imagen[] | null; ficha_tecnica_url: string | null; ficha_autorizada: boolean; destacado: boolean; seo_titulo: string | null; seo_descripcion: string | null;
 };
 export type Catalogo = { categorias: Categoria[]; productos: Producto[] };
 
-const COLS = 'id,categoria_id,nombre,slug,marca,sku,descripcion_corta,descripcion,especificaciones,imagenes,destacado,seo_titulo,seo_descripcion';
+const COLS = 'id,categoria_id,nombre,slug,marca,sku,descripcion_corta,descripcion,especificaciones,imagenes,ficha_tecnica_url,ficha_autorizada,destacado,seo_titulo,seo_descripcion';
 
 /** Todos los productos visibles (activo = true, lo garantiza RLS) y las categorías activas. */
 export async function loadCatalogo(): Promise<Catalogo> {

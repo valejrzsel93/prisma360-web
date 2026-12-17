@@ -6,6 +6,7 @@ import { caracteristicas, descripcionPublica } from '@/lib/atributos';
 import { ProductCard } from '@/components/ProductCard';
 import { AddToQuote } from '@/components/AddToQuote';
 import { ZoomImagen } from '@/components/ZoomImagen';
+import { FichaTecnicaBoton } from '@/components/FichaTecnicaBoton';
 
 // Ficha DINÁMICA: se genera bajo demanda y se renueva cada 60 s. Un producto nuevo creado en el
 // administrador tiene su ficha en el siguiente minuto, sin volver a publicar el sitio (no hay 404).
@@ -70,6 +71,8 @@ export default async function Ficha({ params }: { params: { slug: string } }) {
               ))}</tbody>
             </table>
           </section>
+          <div className="mt-6"><FichaTecnicaBoton nombre={p.nombre} slug={p.slug} marca={marca || undefined} descripcion={desc || undefined} imagenUrl={img?.url} filas={rows}
+            fichaOficialUrl={p.ficha_autorizada ? p.ficha_tecnica_url : null} sitio={SITE} /></div>
           <div className="mt-8 rounded-xl bg-gris-100 p-5">
             <h2 className="font-display font-bold">Solicita tu cotización</h2>
             <p className="mt-1 text-sm text-grafito/70">Indica la cantidad y agrégalo a tu lista. Puedes cotizar varios productos en una misma solicitud.</p>
