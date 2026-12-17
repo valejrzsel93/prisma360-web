@@ -4,7 +4,11 @@ import json,re,html,urllib.request,sys,os
 O=json.load(open('/tmp/claude-0/s/882256532303/scratchpad/orig_fichas.json'))
 bad=0
 for slug,r in O.items():
-    t=urllib.request.urlopen(os.environ.get('BASE','http://localhost:3100')+f'/catalogo/{slug}').read().decode()
+    for _i in range(4):
+        try: t=urllib.request.urlopen(os.environ.get('BASE','http://localhost:3100')+f'/catalogo/{slug}').read().decode(); break
+        except Exception:
+            if _i==3: raise
+            __import__('time').sleep(1.5)
     t=t.replace('<!-- -->','')
     h1=html.unescape(re.search(r'<h1[^>]*>(.*?)</h1>',t,re.S).group(1))
     tb=re.search(r'<table.*?</table>',t,re.S)
