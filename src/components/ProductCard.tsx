@@ -25,7 +25,7 @@ export function ProductCard({ p, cat, priority = false }: { p: Producto; cat: Ca
         <p className="eyebrow !text-[10px] !tracking-[0.14em] !text-grafito/65">{categoriaDe(p, cat)?.nombre}</p>
         <h3 className="mt-1.5 text-[15px] font-bold leading-snug"><Link className="hover:text-naranja-700" href={href}>{p.nombre}</Link></h3>
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
-          <AddToQuote producto={p} />
+          <AddToQuote producto={{ id: p.id, slug: p.slug, nombre: p.nombre, sku: p.sku }} />
           <Link className="inline-flex min-h-[44px] items-center text-sm font-bold text-naranja-700 hover:underline" href={href}>
             Ver detalle<span className="sr-only"> de {p.nombre}</span>
           </Link>

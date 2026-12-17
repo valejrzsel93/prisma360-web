@@ -76,7 +76,7 @@ export default async function Ficha({ params }: { params: { slug: string } }) {
           <div className="mt-8 rounded-xl bg-gris-100 p-5">
             <h2 className="font-display font-bold">Solicita tu cotización</h2>
             <p className="mt-1 text-sm text-grafito/70">Indica la cantidad y agrégalo a tu lista. Puedes cotizar varios productos en una misma solicitud.</p>
-            <div className="mt-4"><AddToQuote producto={p} conOpciones /></div>
+            <div className="mt-4"><AddToQuote producto={{ id: p.id, slug: p.slug, nombre: p.nombre, sku: p.sku }} conOpciones /></div>
           </div>
           <p className="mt-4 text-sm text-grafito/60">¿Dudas sobre este producto? <Link className="font-semibold text-naranja-700 hover:underline" href="/contacto">Escríbenos</Link>.</p>
         </div>
